@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -52,9 +53,17 @@ public class MainActivity extends Activity {
         btnRec.setTypeface(null, Typeface.BOLD);
         btnRec.setTextColor(Color.WHITE);
         btnRec.setPadding(40, 40, 40, 40);
-        btnRec.setOnClickListener(v -> {
-            runRootCmd("sh /data/adb/modules/elpatron_gamerec/action.sh");
-            btnRec.postDelayed(this::refreshUI, 450);
+        btnRec.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                runRootCmd("sh /data/adb/modules/elpatron_gamerec/action.sh");
+                btnRec.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        refreshUI();
+                    }
+                }, 450);
+            }
         });
         root.addView(btnRec);
 
@@ -71,9 +80,12 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 40, 0, 0);
         btn120.setLayoutParams(lp);
-        btn120.setOnClickListener(v -> {
-            runRootCmd("settings put system min_refresh_rate 120.00001; settings put system peak_refresh_rate 120.00001; settings put system tran_refresh_mode 120; settings put system tran_need_recovery_refresh_mode 120");
-            Toast.makeText(this, "Layar dikunci pada 120Hz", Toast.LENGTH_SHORT).show();
+        btn120.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                runRootCmd("settings put system min_refresh_rate 120.00001; settings put system peak_refresh_rate 120.00001; settings put system tran_refresh_mode 120; settings put system tran_need_recovery_refresh_mode 120");
+                Toast.makeText(MainActivity.this, "Layar dikunci pada 120Hz", Toast.LENGTH_SHORT).show();
+            }
         });
         root.addView(btn120);
 
