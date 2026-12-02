@@ -13,33 +13,17 @@ public class RecTileService extends TileService {
     @Override
     public void onClick() {
         super.onClick();
-        try {
-            // Jalankan action.sh secara detached agar tidak menahan UI TileService
-            Process p = Runtime.getRuntime().exec(new String[]{
-                "su", "-c", "nohup sh /data/adb/modules/elpatron_gamerec/action.sh </dev/null >/dev/null 2>&1 &"
-            });
-            p.waitFor();
-            Thread.sleep(400);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        MainActivity.runRootCmd("sh /data/adb/modules/elpatron_gamerec/action.sh");
+        try { Thread.sleep(400); } catch (Exception ignored) {}
         updateTileState();
     }
 
     private void updateTileState() {
         Tile tile = getQsTile();
         if (tile == null) return;
-        boolean isRecording = false;
-        try {
-            // Cek status file PID lewat root shell (menembus sandbox Android 15)
-            Process p = Runtime.getRuntime().exec(new String[]{
-                "su", "-c", "test -f /data/local/tmp/elpatron_rec.pid"
-            });
-            isRecording = (p.waitFor() == 0);
-        } catch (Exception ignored) {}
-
-        tile.setState(isRecording ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setLabel(isRecording ? "Stop Rec" : "Elpatron Rec");
+        boolean rec = MainActivity.isRecording();
+        tile.setState(rec ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+        tile.setLabel(rec ? "Hentikan" : "Perekam Layar");
         tile.updateTile();
     }
 }

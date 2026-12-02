@@ -23,7 +23,7 @@ jobs:
             build/res/res.zip
 
           javac -source 1.8 -target 1.8 -bootclasspath $PLATFORM -d build/obj \
-            app/src/main/java/com/elpatron/tile/RecTileService.java
+            app/src/main/java/com/elpatron/tile/*.java
           $BUILD_TOOLS/d8 --lib $PLATFORM --output build/dex build/obj/com/elpatron/tile/*.class
 
           cd build/dex && zip -u ../unaligned.apk classes.dex && cd ../..
