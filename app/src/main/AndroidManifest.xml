@@ -12,7 +12,7 @@
             android:name=".RecTileService"
             android:icon="@drawable/ic_rec"
             android:label="Perekam Layar"
-            android:permission.BIND_QUICK_SETTINGS_TILE"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
