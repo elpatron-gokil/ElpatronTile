@@ -5,13 +5,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: 'temurin', java-version: '17' }
-      - name: Setup Gradle & Build APK
+      - name: Compile APK Instantly via Android SDK
         run: |
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
+          SDK_ROOT=$ANDROID_HOME
+          BUILD_TOOLS=$(ls -d $SDK_ROOT/build-tools/* | sort -V | tail -n 1)
+          PLATFORM=$(ls -d $SDK_ROOT/platforms/android-* | sort -V | tail -n 1)/android.jar
+
+          mkdir -p build/res build/gen build/obj build/dex
+
+          $BUILD_TOOLS/aapt2 compile --dir app/src/main/res -o build/res/res.zip
+          $BUILD_TOOLS/aapt2 link -o build/unaligned.apk \
+            -I $PLATFORM \
+            --manifest app/src/main/AndroidManifest.xml \
+            --java build/gen \
+            --min-sdk-version 26 \
+            --target-sdk-version 34 \
+            build/res/res.zip
+
+          javac -source 1.8 -target 1.8 -bootclasspath $PLATFORM -d build/obj \
+            app/src/main/java/com/elpatron/tile/RecTileService.java
+          $BUILD_TOOLS/d8 --lib $PLATFORM --output build/dex build/obj/com/elpatron/tile/*.class
+
+          cd build/dex && zip -u ../unaligned.apk classes.dex && cd ../..
+          $BUILD_TOOLS/zipalign -p 4 build/unaligned.apk build/aligned.apk
+          keytool -genkeypair -v -keystore build/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Elpatron,O=Android,C=ID"
+          $BUILD_TOOLS/apksigner sign --ks build/debug.keystore --ks-pass pass:android --out ElpatronTile.apk build/aligned.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: ElpatronTile-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ElpatronTile.apk
