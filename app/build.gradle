@@ -1,0 +1,12 @@
+apply plugin: 'com.android.application'
+android {
+    namespace 'com.elpatron.tile'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.elpatron.tile"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+}

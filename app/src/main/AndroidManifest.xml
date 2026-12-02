@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://android.com"
+    package="com.elpatron.tile">
+    <application android:label="Elpatron Rec" android:hasCode="true">
+        <service
+            android:name=".RecTileService"
+            android:icon="@drawable/ic_rec"
+            android:label="Elpatron Rec"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
